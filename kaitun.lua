@@ -1622,10 +1622,13 @@ task.spawn(function()
                     local uDist = unitCen and (unitCen - cen).Magnitude or 0
                     State.unitDist = math.floor(uDist + 0.5)
 
-                    if not isPhone and State.lastEngagePack ~= srvPack and uDist >= 58 then
+                    if State.lastEngagePack ~= srvPack and uDist >= 48 then
+                        -- Delay slightly after PivotTo so server initiates 80 studs/s CHAMPION_FLIGHT before EngagePack
+                        State.detail = string.format("Flight (%dst)", State.unitDist)
+                        task.wait(0.25)
                         local startDist = uDist
                         local tStart = os.clock()
-                        local maxWait = math.clamp(uDist / 75, 0.25, 1.35)
+                        local maxWait = math.clamp(uDist / 58 + 0.55, 0.85, 2.6)
                         local deadline = tStart + maxWait
                         while State.running and os.clock() < deadline do
                             task.wait(0.05)
@@ -1633,8 +1636,8 @@ task.spawn(function()
                             if not c then break end
                             local d = (c - cen).Magnitude
                             State.unitDist = math.floor(d + 0.5)
-                            if d <= 18 then break end
-                            if (os.clock() - tStart) >= 0.32 and (startDist - d) < 14 then
+                            if d <= 14 then break end
+                            if (os.clock() - tStart) >= 0.80 and (startDist - d) < 10 then
                                 break
                             end
                         end
